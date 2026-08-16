@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ماموریت کسرها | ریاضی پنجم</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#1976d2,#42a5f5 48%,#ffd54f);min-height:100vh;color:#17213a}
+.app{max-width:850px;margin:auto;min-height:100vh;padding:18px}
+.card{background:rgba(255,255,255,.96);border-radius:28px;padding:24px;box-shadow:0 14px 40px #083b6b55}
+h1{margin:5px 0 10px;font-size:clamp(28px,7vw,50px);color:#e53935}.sub{font-size:18px;line-height:1.9}
+input{width:100%;padding:15px;border:3px solid #42a5f5;border-radius:16px;font-size:18px;margin:12px 0}
+button{border:0;border-radius:16px;padding:14px 20px;font-size:18px;font-weight:bold;cursor:pointer;touch-action:manipulation}
+.primary{background:#e53935;color:#fff}.blue{background:#1976d2;color:#fff}.yellow{background:#ffd54f;color:#17213a}
+.hidden{display:none}.top{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:15px}.badge{background:#e3f2fd;padding:10px 14px;border-radius:14px;font-weight:bold}
+.progress{height:12px;background:#e0e0e0;border-radius:10px;overflow:hidden;margin:12px 0}.bar{height:100%;background:#43a047;width:0;transition:.3s}
+.question{font-size:clamp(25px,7vw,40px);font-weight:bold;text-align:center;margin:25px 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}.choice{background:#fff;border:3px solid #90caf9;min-height:68px}.choice:hover{transform:translateY(-2px)}
+.choice.correct{background:#c8e6c9;border-color:#43a047}.choice.wrong{background:#ffcdd2;border-color:#e53935}
+.feedback{text-align:center;font-size:20px;font-weight:bold;min-height:38px;margin:12px}
+#timer{font-size:22px;color:#e53935}
+.center{text-align:center}.scoreBig{font-size:52px;color:#1976d2;font-weight:bold}.mistakes{background:#fff3e0;padding:14px;border-radius:16px;text-align:right}
+.small{font-size:14px;color:#536071}.guide li{margin:8px 0;line-height:1.7}
+@media(max-width:560px){.app{padding:10px}.card{padding:18px}.choices{grid-template-columns:1fr}.top{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+<section id="home" class="card">
+  <div class="center">
+    <div style="font-size:64px">🍕➗🎯</div>
+    <h1>ماموریت کسرها</h1>
+    <h2>ریاضی پنجم | جمع و تفریق کسرها</h2><div style="display:inline-block;background:#fff3e0;color:#e65100;padding:10px 18px;border-radius:18px;font-weight:bold;margin:8px 0 16px">👩‍🏫 طراح بازی: زهره کُرد</div>
+    <p class="sub">یک بازی آموزشی رنگارنگ برای تشخیص کسرهای هم‌مخرج و ناهم‌مخرج، جمع و تفریق و پیدا کردن مخرج مشترک.</p>
+  </div>
+  <div class="guide">
+    <h3>🎮 راهنمای بازی</h3>
+    <ul>
+      <li>برای هر سؤال یکی از چهار گزینه را انتخاب کن.</li>
+      <li>پاسخ درست امتیاز می‌دهد و فرصتت را حفظ می‌کند.</li>
+      <li>در کسرهای ناهم‌مخرج، ابتدا مخرج مشترک را پیدا کن.</li>
+      <li>۱۰ سؤال داری و زمان هر سؤال محدود است.</li>
+    </ul>
+  </div>
+  <input id="player" maxlength="20" placeholder="نامت را وارد کن ✏️">
+  <button class="primary" style="width:100%" onclick="startGame()">🚀 شروع بازی</button>
+  <p class="small center">طراح بازی: زهره کُرد</p>
+</section>
+
+<section id="game" class="card hidden">
+  <div class="top">
+    <span class="badge">👤 <b id="name"></b></span>
+    <span class="badge">⭐ امتیاز: <b id="score">0</b></span>
+    <span class="badge">❤️ فرصت: <b id="lives">3</b></span>
+    <span class="badge">⏱️ <b id="timer">15</b></span>
+  </div>
+  <div class="progress"><div id="bar" class="bar"></div></div>
+  <div class="small center">سؤال <b id="qnum">1</b> از 10</div>
+  <div id="question" class="question"></div>
+  <div id="choices" class="choices"></div>
+  <div id="feedback" class="feedback"></div>
+</section>
+
+<section id="end" class="card hidden">
+  <div class="center">
+    <div style="font-size:64px">🏆</div>
+    <h1 id="endTitle">آفرین!</h1>
+    <p class="sub" id="message"></p>
+    <div class="scoreBig" id="finalScore"></div>
+    <p id="stats"></p>
+  </div>
+  <div class="mistakes">
+    <h3>📝 مواردی که نیاز به مرور دارند</h3>
+    <div id="mistakeList"></div>
+  </div>
+  <div class="card" style="margin-top:15px;background:#e3f2fd">
+    <h3>💡 پیشنهاد تمرین تکمیلی</h3>
+    <p id="practice"></p>
+  </div>
+  <button class="primary" style="width:100%;margin-top:12px" onclick="location.reload()">🔄 بازی دوباره</button>
+</section>
+</div>
+
+<script>
+const bank=[
+ {q:"کدام دو کسر هم‌مخرج‌اند؟",a:["۲/۵ و ۳/۵","۱/۲ و ۱/۳","۳/۴ و ۲/۵","۲/۷ و ۳/۸"],c:0,e:"کسرهای ۲/۵ و ۳/۵ مخرج یکسان دارند."},
+ {q:"حاصل ۲/۷ + ۳/۷ کدام است؟",a:["۵/۱۴","۵/۷","۶/۷","۱/۷"],c:1,e:"در کسرهای هم‌مخرج، صورت‌ها را جمع و مخرج را ثابت نگه می‌داریم."},
+ {q:"حاصل ۶/۹ − ۲/۹ کدام است؟",a:["۴/۹","۴/۱۸","۸/۹","۲/۹"],c:0,e:"صورت‌ها کم می‌شوند و مخرج ۹ ثابت می‌ماند."},
+ {q:"برای ۱/۲ + ۱/۳ کدام مخرج مشترک مناسب است؟",a:["۲","۳","۵","۶"],c:3,e:"کوچک‌ترین مضرب مشترک ۲ و ۳، عدد ۶ است."},
+ {q:"حاصل ۱/۲ + ۱/۳ کدام است؟",a:["۲/۵","۵/۶","۲/۶","۱/۶"],c:1,e:"۱/۲=۳/۶ و ۱/۳=۲/۶؛ پس حاصل ۵/۶ است."},
+ {q:"حاصل ۳/۴ − ۱/۲ کدام است؟",a:["۲/۴","۱/۴","۳/۲","۱/۲"],c:1,e:"۱/۲ را به ۲/۴ تبدیل می‌کنیم؛ ۳/۴−۲/۴=۱/۴."},
+ {q:"علی ۲/۸ پیتزا و دوستش ۳/۸ پیتزا خوردند. روی‌هم چقدر خوردند؟",a:["۵/۸","۶/۸","۱/۸","۵/۱۶"],c:0,e:"مخرج‌ها برابرند، پس ۲+۳=۵ و مخرج ۸ باقی می‌ماند."},
+ {q:"کدام گزینه ناهم‌مخرج است؟",a:["۱/۶ و ۵/۶","۲/۹ و ۴/۹","۳/۵ و ۱/۷","۲/۸ و ۱/۸"],c:2,e:"در ۳/۵ و ۱/۷ مخرج‌ها متفاوت‌اند."},
+ {q:"حاصل ۲/۳ + ۱/۶ کدام است؟",a:["۳/۹","۵/۶","۱/۲","۳/۶"],c:1,e:"۲/۳=۴/۶؛ پس ۴/۶+۱/۶=۵/۶."},
+ {q:"مریم ۵/۶ لیوان آب داشت و ۱/۳ آن را نوشید. چقدر باقی ماند؟",a:["۴/۳","۱/۲","۱/۳","۲/۶"],c:1,e:"۱/۳=۲/۶؛ پس ۵/۶−۲/۶=۳/۶=۱/۲."},
+ {q:"کدام جمله درباره مخرج درست است؟",a:["عدد بالای خط است","عدد پایین خط است","همیشه صفر است","همیشه از صورت کوچک‌تر است"],c:1,e:"عدد پایین خط کسر، مخرج نام دارد."},
+ {q:"حاصل ۱/۵ + ۲/۵ + ۱/۵ کدام است؟",a:["۴/۵","۳/۱۵","۴/۱۵","۱"],c:0,e:"صورت‌ها را جمع می‌کنیم: ۱+۲+۱=۴ و مخرج ۵ می‌ماند."}
+];
+let questions=[],idx=0,score=0,lives=3,t=15,clock=null,answered=false,mistakes=[];
+
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function startGame(){
+ const p=document.getElementById("player").value.trim();
+ if(!p){alert("لطفاً نامت را وارد کن.");return}
+ document.getElementById("name").textContent=p;
+ questions=shuffle(bank).slice(0,10);idx=0;score=0;lives=3;mistakes=[];
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ render();
+}
+function render(){
+ answered=false; t=15; clearInterval(clock);
+ document.getElementById("score").textContent=score;
+ document.getElementById("lives").textContent=lives;
+ document.getElementById("qnum").textContent=idx+1;
+ document.getElementById("bar").style.width=(idx/10*100)+"%";
+ document.getElementById("feedback").textContent="";
+ const q=questions[idx];
+ document.getElementById("question").textContent=q.q;
+ const box=document.getElementById("choices");box.innerHTML="";
+ q.a.forEach((x,i)=>{
+   const b=document.createElement("button");b.className="choice";b.textContent=x;
+   b.onclick=()=>answer(i,b);box.appendChild(b);
+ });
+ document.getElementById("timer").textContent=t;
+ clock=setInterval(()=>{t--;document.getElementById("timer").textContent=t;if(t<=0) answer(-1,null)},1000);
+}
+function answer(i,btn){
+ if(answered)return;answered=true;clearInterval(clock);
+ const q=questions[idx], ok=i===q.c;
+ [...document.querySelectorAll(".choice")].forEach((b,k)=>{if(k===q.c)b.classList.add("correct")});
+ if(ok){
+   score+=10+t;
+   document.getElementById("feedback").textContent="🎉 آفرین! پاسخ درست بود.";
+   if(btn)btn.classList.add("correct");beep(true);
+ }else{
+   lives--;mistakes.push({q:q.q,e:q.e});
+   document.getElementById("feedback").textContent=(i===-1?"⏰ زمان تمام شد! ":"❌ پاسخ نادرست. ")+q.e;
+   if(btn)btn.classList.add("wrong");beep(false);
+ }
+ document.getElementById("score").textContent=score;
+ document.getElementById("lives").textContent=lives;
+ setTimeout(()=>{if(lives<=0||idx===9) endGame();else{idx++;render()}},1400);
+}
+function endGame(){
+ clearInterval(clock);document.getElementById("game").classList.add("hidden");document.getElementById("end").classList.remove("hidden");
+ const n=document.getElementById("player").value.trim();
+ document.getElementById("endTitle").textContent=score>=150?"🌟 فوق‌العاده!":score>=100?"👏 خیلی خوب!":"💪 ادامه بده!";
+ document.getElementById("message").textContent=`${n} عزیز، تو یک قدم دیگر به قهرمانی در کسرها نزدیک شدی!`;
+ document.getElementById("finalScore").textContent=score+" امتیاز";
+ document.getElementById("stats").textContent=`تعداد پاسخ‌های درست: ${questions.length-mistakes.length} | نادرست/بی‌پاسخ: ${mistakes.length}`;
+ document.getElementById("mistakeList").innerHTML=mistakes.length?mistakes.map((m,k)=>`<p><b>${k+1}.</b> ${m.q}<br><span class="small">💡 ${m.e}</span></p>`).join(""):"🎯 عالی بود! هیچ موردی برای مرور ثبت نشد.";
+ document.getElementById("practice").textContent=mistakes.length?"تمرین کسرهای هم‌مخرج و سپس تبدیل کسرهای ناهم‌مخرج به مخرج مشترک را مرور کن.":"برای تسلط بیشتر، چند مسئله روزمره با کسرها طراحی و حل کن.";
+}
+function beep(ok){
+ try{
+  const A=window.AudioContext||window.webkitAudioContext,ctx=new A(),o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.value=ok?700:180;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.08,ctx.currentTime);
+  o.start();o.stop(ctx.currentTime+.12);
+ }catch(e){}
+}
+</script>
+</body>
+</html>
